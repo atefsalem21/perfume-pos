@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة مبيعات محل العطور - Xreous Perfume</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@200;300;400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(0); }
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .glass-effect {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.9);
+        }
+        
+        .success-pulse {
+            animation: successPulse 0.6s ease-out;
+        }
+        
+        @keyframes successPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); background-color: #10b981; }
+            100% { transform: scale(1); }
+        }
+
+        .arabic-text {
+            direction: rtl;
+            text-align: right;
+        }
+
+        .english-text {
+            direction: ltr;
+            text-align: left;
+        }
+        
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background: white !important;
+            }
+            .print-break {
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <div class="gradient-bg text-white p-6 shadow-lg">
+        <div class="container mx-auto">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-3xl font-bold mb-2">
+                        <i class="fas fa-flask mr-3"></i>
+                        Xreous Perfume - عطر الأبدية
+                    </h1>
+                    <p class="text-sm opacity-90" id="currentDate"></p>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <select id="languageSelector" class="bg-white text-gray-800 rounded px-3 py-1 text-sm">
+                        <option value="ar">العربية</option>
+                        <option value="en">English</option>
+                    </select>
+                    <select id="branchSelector" class="bg-white text-gray-800 rounded px-3 py-1 text-sm">
+                        <option value="">اختيار الفرع</option>
+                        <option value="branch1">الفرع الأول</option>
+                        <option value="branch2">الفرع الثاني</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container mx-auto p-6">
+        <!-- Navigation Menu -->
+        <div id="mainMenu" class="fade-in">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                <!-- Sales Module -->
+                <div class="bg-white rounded-lg shadow-lg p-6 card-hover cursor-pointer" onclick="showModule('sales')">
+                    <div class="text-center">
+                        <i class="fas fa-shopping-cart text-4xl text-blue-500 mb-4"></i>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">المبيعات</h3>
+                        <p class="text-gray-600 text-sm">تسجيل عمليات البيع</p>
+                    </div>
+                </div>
+
+                <!-- Customers Module -->
+                <div class="bg-white rounded-lg shadow-lg p-6 card-hover cursor-pointer" onclick="authenticateModule('customers', '140321')">
+                    <div class="text-center">
+                        <i class="fas fa-users text-4xl text-green-500 mb-4"></i>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">العملاء</h3>
+                        <p class="text-gray-600 text-sm">إدارة بيانات العملاء</p>
+                        <i class="fas fa-lock text-xs text-red-500"></i>
+                    </div>
+                </div>
+
+                <!-- Inventory Module -->
+                <div class="bg-white rounded-lg shadow-lg p-6 card-hover cursor-pointer" onclick="authenticateModule('inventory', '140321')">
+                    <div class="text-center">
+                        <i class="fas fa-boxes text-4xl text-purple-500 mb-4"></i>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">المخزون</h3>
+                        <p class="text-gray-600 text-sm">إدارة المخزون والمنتجات</p>
+                        <i class="fas fa-lock text-xs text-red-500"></i>
+                    </div>
+                </div>
+
+                <!-- Stock Taking -->
+                <div class="bg-white rounded-lg shadow-lg p-6 card-hover cursor-pointer" onclick="authenticateModule('stocktaking', '140321')">
+                    <div class="text-center">
+                        <i class="fas fa-clipboard-list text-4xl text-orange-500 mb-4"></i>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">الجرد</h3>
+                        <p class="text-gray-600 text-sm">مراجعة المخزون</p>
+                        <i class="fas fa-lock text-xs text-red-500"></i>
+                    </div>
+                </div>
+
+                <!-- Daily Cash -->
+                <div class="bg-white rounded-lg shadow-lg p-6 card-hover cursor-pointer" onclick="authenticateModule('dailycash', '140321')">
+                    <div class="text-center">
+                        <i class="fas fa-cash-register text-4xl text-yellow-500 mb-4"></i>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">الخزنة اليومية</h3>
+                        <p class="text-gray-600 text-sm">المبيعات والأرباح اليومية</p>
+                        <i class="fas fa-lock text-xs text-red-500"></i>
+                    </div>
+                </div>
+
+                <!-- Monthly Cash -->
+                <div class="bg-white rounded-lg shadow-lg p-6 card-hover cursor-pointer" onclick="authenticateModule('monthlycash', '140321')">
+                    <div class="text-center">
+                        <i class="fas fa-chart-line text-4xl text-indigo-500 mb-4"></i>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">الخزنة الشهرية</h3>
+                        <p class="text-gray-600 text-sm">التقارير الشهرية</p>
+                        <i class="fas fa-lock text-xs text-red-500"></i>
+                    </div>
+                </div>
+
+                <!-- Data Export -->
+                <div class="bg-white rounded-lg shadow-lg p-6 card-hover cursor-pointer" onclick="authenticateModule('export', '140321')">
+                    <div class="text-center">
+                        <i class="fas fa-download text-4xl text-teal-500 mb-4"></i>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">سحب الداتا</h3>
+                        <p class="text-gray-600 text-sm">تصدير البيانات</p>
+                        <i class="fas fa-lock text-xs text-red-500"></i>
+                    </div>
+                </div>
+
+                <!-- Settings -->
+                <div class="bg-white rounded-lg shadow-lg p-6 card-hover cursor-pointer" onclick="authenticateModule('settings', '140321')">
+                    <div class="text-center">
+                        <i class="fas fa-cogs text-4xl text-red-500 mb-4"></i>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">الإعدادات</h3>
+                        <p class="text-gray-600 text-sm">إعدادات النظام</p>
+                        <i class="fas fa-lock text-xs text-red-500"></i>
+                    </div>
+                </div>
+
+                <!-- Excel Upload -->
+                <div class="bg-white rounded-lg shadow-lg p-6 card-hover cursor-pointer" onclick="authenticateModule('excelupload', '140321')">
+                    <div class="text-center">
+                        <i class="fas fa-file-excel text-4xl text-green-600 mb-4"></i>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">رفع Excel</h3>
+                        <p class="text-gray-600 text-sm">استيراد المخزون</p>
+                        <i class="fas fa-lock text-xs text-red-500"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sales Module -->
+        <div id="salesModule" class="hidden fade-in">
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">
+                        <i class="fas fa-shopping-cart mr-2"></i>
+                        تسجيل المبيعات
+                    </h2>
+                    <button onclick="goBack()" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">
+                        <i class="fas fa-arrow-right mr-2"></i>
+                        رجوع
+                    </button>
+                </div>
+
+                <form id="salesForm" class="space-y-6">
+                    <!-- Branch Selection -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">الفرع المحدد</label>
+                            <select id="saleBranch" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                                <option value="">اختيار الفرع</option>
+                                <option value="branch1">الفرع الأول</option>
+                                <option value="branch2">الفرع الثاني</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Customer Info -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">اسم العميل</label>
+                            <input type="text" id="customerName" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">رقم الهاتف</label>
+                            <input type="tel" id="customerPhone" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                    </div>
+
+                    <!-- Product Selection -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">نوع العطر</label>
+                            <select id="perfumeType" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required onchange="updatePerfumeOptions()">
+                                <option value="">اختيار العطر</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">حجم الزجاجة (مل)</label>
+                            <input type="number" id="bottleSize" min="3" max="150" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                    </div>
+
+                    <!-- Bottle Type -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">نوع الزجاجة</label>
+                            <select id="bottleType" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                                <option value="">اختيار النوع</option>
+                                <option value="luxury">فاخرة</option>
+                                <option value="regular">عادية</option>
+                                <option value="sample">بلية</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">التغليف</label>
+                            <select id="packaging" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                <option value="">بدون تغليف</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="checkbox" id="isMix" class="mr-2">
+                            <label class="text-sm font-medium text-gray-700">عطر Mix</label>
+                        </div>
+                    </div>
+
+                    <!-- Mix Perfumes Section -->
+                    <div id="mixSection" class="hidden bg-gray-50 p-4 rounded-lg">
+                        <h4 class="font-medium text-gray-700 mb-3">العطور المخلوطة</h4>
+                        <div id="mixPerfumes"></div>
+                        <button type="button" onclick="addMixPerfume()" class="bg-green-500 text-white px-3 py-1 rounded text-sm mt-2">
+                            <i class="fas fa-plus mr-1"></i>
+                            إضافة عطر
+                        </button>
+                    </div>
+
+                    <!-- Other Products -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">منتجات أخرى</label>
+                        <div id="otherProducts"></div>
+                        <button type="button" onclick="addOtherProduct()" class="bg-blue-500 text-white px-3 py-1 rounded text-sm">
+                            <i class="fas fa-plus mr-1"></i>
+                            إضافة منتج
+                        </button>
+                    </div>
+
+                    <!-- Price and Discount -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">السعر الأساسي (جنيه)</label>
+                            <input type="number" id="basePrice" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">الخصم</label>
+                            <select id="discount" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" onchange="applyDiscount()">
+                                <option value="0">بدون خصم</option>
+                                <option value="5">5% خصم</option>
+                                <option value="10">10% خصم</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">السعر النهائي</label>
+                            <input type="number" id="finalPrice" class="w-full p-3 border border-gray-300 rounded-lg bg-gray-100" readonly>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="text-center">
+                        <button type="submit" class="btn-primary text-white px-8 py-3 rounded-lg font-medium">
+                            <i class="fas fa-save mr-2"></i>
+                            حفظ المبيع
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Customers Module -->
+        <div id="customersModule" class="hidden fade-in">
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">
+                        <i class="fas fa-users mr-2"></i>
+                        إدارة العملاء
+                    </h2>
+                    <button onclick="goBack()" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">
+                        <i class="fas fa-arrow-right mr-2"></i>
+                        رجوع
+                    </button>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="mb-6">
+                    <div class="flex gap-4">
+                        <input type="text" id="customerSearch" placeholder="البحث بالاسم أو رقم الهاتف" class="flex-1 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        <button onclick="searchCustomers()" class="bg-blue-500 text-white px-6 py-3 rounded-lg hover:bg-blue-600">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Customers List -->
+                <div id="customersList" class="space-y-4">
+                    <!-- Customers will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Inventory Module -->
+        <div id="inventoryModule" class="hidden fade-in">
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">
+                        <i class="fas fa-boxes mr-2"></i>
+                        إدارة المخزون
+                    </h2>
+                    <button onclick="goBack()" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">
+                        <i class="fas fa-arrow-right mr-2"></i>
+                        رجوع
+                    </button>
+                </div>
+
+                <!-- Add Product Form -->
+                <div class="mb-8">
+                    <h3 class="text-lg font-semibold mb-4">إضافة منتج جديد</h3>
+                    <form id="inventoryForm" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <select id="productCategory" class="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                            <option value="">فئة المنتج</option>
+                            <option value="raw_perfume">عطر خام</option>
+                            <option value="ready_perfume">عطر جاهز</option>
+                            <option value="bottle">زجاجة</option>
+                            <option value="luxury_bottle">زجاجة فاخرة</option>
+                            <option value="sample_bottle">زجاجة بلية</option>
+                            <option value="gift_box">بوكس هدية</option>
+                            <option value="watch">ساعة</option>
+                            <option value="other">أخرى</option>
+                        </select>
+                        <input type="text" id="productName" placeholder="اسم المنتج" class="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                        <input type="number" id="productQuantity" placeholder="الكمية" class="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                        <button type="submit" class="bg-green-500 text-white rounded-lg hover:bg-green-600">
+                            <i class="fas fa-plus mr-2"></i>
+                            إضافة
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Inventory List -->
+                <div id="inventoryList">
+                    <!-- Inventory items will be displayed here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Stock Taking Module -->
+        <div id="stocktakingModule" class="hidden fade-in">
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">
+                        <i class="fas fa-clipboard-list mr-2"></i>
+                        الجرد
+                    </h2>
+                    <div class="flex gap-2">
+                        <button onclick="exportStockReport()" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">
+                            <i class="fas fa-file-excel mr-2"></i>
+                            تصدير التقرير
+                        </button>
+                        <button onclick="goBack()" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">
+                            <i class="fas fa-arrow-right mr-2"></i>
+                            رجوع
+                        </button>
+                    </div>
+                </div>
+
+                <div id="stockReport" class="space-y-6">
+                    <!-- Stock report will be generated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Daily Cash Module -->
+        <div id="dailycashModule" class="hidden fade-in">
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">
+                        <i class="fas fa-cash-register mr-2"></i>
+                        الخزنة اليومية
+                    </h2>
+                    <button onclick="goBack()" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">
+                        <i class="fas fa-arrow-right mr-2"></i>
+                        رجوع
+                    </button>
+                </div>
+
+                <!-- Date Selector -->
+                <div class="mb-6">
+                    <input type="date" id="dailyDate" class="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" onchange="loadDailySales()">
+                </div>
+
+                <!-- Daily Summary -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-blue-50 p-6 rounded-lg text-center">
+                        <i class="fas fa-shopping-cart text-3xl text-blue-500 mb-2"></i>
+                        <h3 class="text-lg font-semibold text-gray-800">إجمالي المبيعات</h3>
+                        <p class="text-2xl font-bold text-blue-600" id="dailyTotalSales">0 جنيه</p>
+                    </div>
+                    <div class="bg-green-50 p-6 rounded-lg text-center">
+                        <i class="fas fa-chart-line text-3xl text-green-500 mb-2"></i>
+                        <h3 class="text-lg font-semibold text-gray-800">الربح اليومي</h3>
+                        <p class="text-2xl font-bold text-green-600" id="dailyProfit">0 جنيه</p>
+                    </div>
+                    <div class="bg-purple-50 p-6 rounded-lg text-center">
+                        <i class="fas fa-receipt text-3xl text-purple-500 mb-2"></i>
+                        <h3 class="text-lg font-semibold text-gray-800">عدد المبيعات</h3>
+                        <p class="text-2xl font-bold text-purple-600" id="dailySalesCount">0</p>
+                    </div>
+                </div>
+
+                <!-- Daily Sales Chart -->
+                <div class="bg-gray-50 p-4 rounded-lg mb-6">
+                    <canvas id="dailySalesChart" style="height: 400px;"></canvas>
+                </div>
+
+                <!-- Sales List -->
+                <div id="dailySalesList">
+                    <!-- Daily sales will be displayed here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Monthly Cash Module -->
+        <div id="monthlycashModule" class="hidden fade-in">
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">
+                        <i class="fas fa-chart-line mr-2"></i>
+                        الخزنة الشهرية
+                    </h2>
+                    <button onclick="goBack()" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">
+                        <i class="fas fa-arrow-right mr-2"></i>
+                        رجوع
+                    </button>
+                </div>
+
+                <!-- Month Selector -->
+                <div class="mb-6">
+                    <input type="month" id="monthlyDate" class="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" onchange="loadMonthlySales()">
+                </div>
+
+                <!-- Monthly Summary -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-blue-50 p-6 rounded-lg text-center">
+                        <i class="fas fa-money-bill text-3xl text-blue-500 mb-2"></i>
+                        <h3 class="text-lg font-semibold text-gray-800">إجمالي المبيعات</h3>
+                        <p class="text-xl font-bold text-blue-600" id="monthlyTotalSales">0 جنيه</p>
+                    </div>
+                    <div class="bg-green-50 p-6 rounded-lg text-center">
+                        <i class="fas fa-chart-up text-3xl text-green-500 mb-2"></i>
+                        <h3 class="text-lg font-semibold text-gray-800">الربح الشهري</h3>
+                        <p class="text-xl font-bold text-green-600" id="monthlyProfit">0 جنيه</p>
+                    </div>
+                    <div class="bg-red-50 p-6 rounded-lg text-center">
+                        <i class="fas fa-credit-card text-3xl text-red-500 mb-2"></i>
+                        <h3 class="text-lg font-semibold text-gray-800">المصاريف</h3>
+                        <p class="text-xl font-bold text-red-600" id="monthlyExpenses">0 جنيه</p>
+                    </div>
+                    <div class="bg-purple-50 p-6 rounded-lg text-center">
+                        <i class="fas fa-receipt text-3xl text-purple-500 mb-2"></i>
+                        <h3 class="text-lg font-semibold text-gray-800">عدد المبيعات</h3>
+                        <p class="text-xl font-bold text-purple-600" id="monthlySalesCount">0</p>
+                    </div>
+                </div>
+
+                <!-- Monthly Charts -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <h3 class="text-lg font-semibold mb-4">المبيعات الشهرية</h3>
+                        <canvas id="monthlySalesChart" style="height: 300px;"></canvas>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <h3 class="text-lg font-semibold mb-4">الأرباح الشهرية</h3>
+                        <canvas id="monthlyProfitChart" style="height: 300px;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Export Module -->
+        <div id="exportModule" class="hidden fade-in">
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">
+                        <i class="fas fa-download mr-2"></i>
+                        سحب الداتا
+                    </h2>
+                    <button onclick="goBack()" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">
+                        <i class="fas fa-arrow-right mr-2"></i>
+                        رجوع
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <button onclick="exportData('customers')" class="bg-green-500 text-white p-6 rounded-lg hover:bg-green-600 text-center">
+                        <i class="fas fa-users text-3xl mb-4"></i>
+                        <h3 class="text-lg font-semibold">تصدير العملاء</h3>
+                    </button>
+                    
+                    <button onclick="exportData('sales')" class="bg-blue-500 text-white p-6 rounded-lg hover:bg-blue-600 text-center">
+                        <i class="fas fa-shopping-cart text-3xl mb-4"></i>
+                        <h3 class="text-lg font-semibold">تصدير المبيعات</h3>
+                    </button>
+                    
+                    <button onclick="exportData('inventory')" class="bg-purple-500 text-white p-6 rounded-lg hover:bg-purple-600 text-center">
+                        <i class="fas fa-boxes text-3xl mb-4"></i>
+                        <h3 class="text-lg font-semibold">تصدير المخزون</h3>
+                    </button>
+                    
+                    <button onclick="exportData('stocktaking')" class="bg-orange-500 text-white p-6 rounded-lg hover:bg-orange-600 text-center">
+                        <i class="fas fa-clipboard-list text-3xl mb-4"></i>
+                        <h3 class="text-lg font-semibold">تصدير الجرد</h3>
+                    </button>
+                    
+                    <button onclick="exportData('expenses')" class="bg-red-500 text-white p-6 rounded-lg hover:bg-red-600 text-center">
+                        <i class="fas fa-credit-card text-3xl mb-4"></i>
+                        <h3 class="text-lg font-semibold">تصدير المصاريف</h3>
+                    </button>
+                    
+                    <button onclick="exportData('all')" class="bg-gray-800 text-white p-6 rounded-lg hover:bg-gray-900 text-center">
+                        <i class="fas fa-database text-3xl mb-4"></i>
+                        <h3 class="text-lg font-semibold">تصدير جميع البيانات</h3>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Module -->
+        <div id="settingsModule" class="hidden fade-in">
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">
+                        <i class="fas fa-cogs mr-2"></i>
+                        الإعدادات
+                    </h2>
+                    <button onclick="goBack()" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">
+                        <i class="fas fa-arrow-right mr-2"></i>
+                        رجوع
+                    </button>
+                </div>
+
+                <div class="space-y-8">
+                    <!-- Change Passwords -->
+                    <div class="bg-gray-50 p-6 rounded-lg">
+                        <h3 class="text-lg font-semibold mb-4">تغيير كلمات السر</h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">كلمة سر الأقسام المحمية</label>
+                                <div class="flex gap-2">
+                                    <input type="password" id="newSystemPassword" class="flex-1 p-3 border border-gray-300 rounded-lg">
+                                    <button onclick="changePassword('system')" class="bg-blue-500 text-white px-4 py-3 rounded-lg hover:bg-blue-600">
+                                        تحديث
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">كلمة سر المدير للخصومات</label>
+                                <div class="flex gap-2">
+                                    <input type="password" id="newManagerPassword" class="flex-1 p-3 border border-gray-300 rounded-lg">
+                                    <button onclick="changePassword('manager')" class="bg-green-500 text-white px-4 py-3 rounded-lg hover:bg-green-600">
+                                        تحديث
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Branch Settings -->
+                    <div class="bg-gray-50 p-6 rounded-lg">
+                        <h3 class="text-lg font-semibold mb-4">إعدادات الفروع</h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">كلمة سر الفرع الأول</label>
+                                <div class="flex gap-2">
+                                    <input type="password" id="newBranch1Password" class="flex-1 p-3 border border-gray-300 rounded-lg" placeholder="الحالية: 0101">
+                                    <button onclick="changePassword('branch1')" class="bg-purple-500 text-white px-4 py-3 rounded-lg hover:bg-purple-600">
+                                        تحديث
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">كلمة سر الفرع الثاني</label>
+                                <div class="flex gap-2">
+                                    <input type="password" id="newBranch2Password" class="flex-1 p-3 border border-gray-300 rounded-lg" placeholder="الحالية: 1201">
+                                    <button onclick="changePassword('branch2')" class="bg-orange-500 text-white px-4 py-3 rounded-lg hover:bg-orange-600">
+                                        تحديث
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Data Management -->
+                    <div class="bg-red-50 p-6 rounded-lg border border-red-200">
+                        <h3 class="text-lg font-semibold text-red-800 mb-4">إدارة البيانات</h3>
+                        <div class="flex gap-4">
+                            <button onclick="clearAllData()" class="bg-red-500 text-white px-6 py-3 rounded-lg hover:bg-red-600">
+                                <i class="fas fa-trash-alt mr-2"></i>
+                                مسح جميع البيانات
+                            </button>
+                            <button onclick="resetSystem()" class="bg-orange-500 text-white px-6 py-3 rounded-lg hover:bg-orange-600">
+                                <i class="fas fa-redo mr-2"></i>
+                                إعادة تعيين النظام
+                            </button>
+                        </div>
+                        <p class="text-sm text-red-600 mt-2">
+                            <i class="fas fa-exclamation-triangle mr-1"></i>
+                            تحذير: هذه العمليات لا يمكن التراجع عنها
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Excel Upload Module -->
+        <div id="exceluploadModule" class="hidden fade-in">
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">
+                        <i class="fas fa-file-excel mr-2"></i>
+                        رفع ملف Excel للمخزون
+                    </h2>
+                    <button onclick="goBack()" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">
+                        <i class="fas fa-arrow-right mr-2"></i>
+                        رجوع
+                    </button>
+                </div>
+
+                <div class="space-y-6">
+                    <!-- Upload Section -->
+                    <div class="bg-blue-50 p-6 rounded-lg border border-blue-200">
+                        <h3 class="text-lg font-semibold text-blue-800 mb-4">رفع ملف Excel</h3>
+                        <div class="flex flex-col space-y-4">
+                            <input type="file" id="excelFile" accept=".xlsx,.xls" class="p-3 border border-gray-300 rounded-lg">
+                            <button onclick="uploadExcel()" class="bg-green-500 text-white px-6 py-3 rounded-lg hover:bg-green-600">
+                                <i class="fas fa-upload mr-2"></i>
+                                رفع وتحليل الملف
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Template Section -->
+                    <div class="bg-gray-50 p-6 rounded-lg">
+                        <h3 class="text-lg font-semibold mb-4">تنسيق ملف Excel المطلوب</h3>
+                        <p class="text-gray-700 mb-4">يجب أن يحتوي الملف على الأعمدة التالية:</p>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full bg-white border border-gray-300">
+                                <thead class="bg-gray-100">
+                                    <tr>
+                                        <th class="px-4 py-2 border-b text-right">فئة المنتج</th>
+                                        <th class="px-4 py-2 border-b text-right">اسم المنتج</th>
+                                        <th class="px-4 py-2 border-b text-right">الكمية</th>
+                                        <th class="px-4 py-2 border-b text-right">سعر الوحدة</th>
+                                        <th class="px-4 py-2 border-b text-right">الوصف</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="px-4 py-2 border-b text-gray-600">عطر خام</td>
+                                        <td class="px-4 py-2 border-b text-gray-600">عود كمبودي</td>
+                                        <td class="px-4 py-2 border-b text-gray-600">500</td>
+                                        <td class="px-4 py-2 border-b text-gray-600">15</td>
+                                        <td class="px-4 py-2 border-b text-gray-600">عود فاخر</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <button onclick="downloadTemplate()" class="mt-4 bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
+                            <i class="fas fa-download mr-2"></i>
+                            تحميل نموذج Excel
+                        </button>
+                    </div>
+
+                    <!-- Upload Results -->
+                    <div id="uploadResults" class="hidden">
+                        <h3 class="text-lg font-semibold mb-4">نتائج الرفع</h3>
+                        <div id="uploadData"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- WhatsApp Float Button -->
+    <div class="fixed bottom-6 left-6 z-50">
+        <a href="https://wa.me/201032798868" target="_blank" class="bg-green-500 text-white p-4 rounded-full shadow-lg hover:bg-green-600 transition-all duration-300 hover:scale-110">
+            <i class="fab fa-whatsapp text-2xl"></i>
+        </a>
+    </div>
+
+    <!-- Footer -->
+    <div class="bg-gray-800 text-white p-4 mt-12">
+        <div class="container mx-auto text-center">
+            <p class="text-sm">
+                Developed by Atef Salem
+            </p>
+        </div>
+    </div>
+
+    <!-- Password Modal -->
+    <div id="passwordModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white p-8 rounded-lg shadow-xl max-w-md w-full mx-4">
+            <h3 class="text-lg font-semibold mb-4">كلمة السر المطلوبة</h3>
+            <input type="password" id="passwordInput" class="w-full p-3 border border-gray-300 rounded-lg mb-4" placeholder="أدخل كلمة السر">
+            <div class="flex gap-4">
+                <button onclick="submitPassword()" class="flex-1 bg-blue-500 text-white py-3 rounded-lg hover:bg-blue-600">
+                    تأكيد
+                </button>
+                <button onclick="closePasswordModal()" class="flex-1 bg-gray-500 text-white py-3 rounded-lg hover:bg-gray-600">
+                    إلغاء
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global Variables
+        let currentModule = '';
+        let targetModule = '';
+        let requiredPassword = '';
+        let currentLanguage = 'ar';
+        let currentBranch = '';
+        
+        // Initialize System
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeSystem();
+            updateCurrentDate();
+            loadInventoryOptions();
+            setInterval(updateCurrentDate, 60000); // Update every minute
+        });
+
+        function initializeSystem() {
+            // Initialize default data if not exists
+            if (!localStorage.getItem('systemPasswords')) {
+                localStorage.setItem('systemPasswords', JSON.stringify({
+                    system: '140321',
+                    manager: '130140',
+                    branch1: '0101',
+                    branch2: '1201'
+                }));
+            }
+
+            if (!localStorage.getItem('inventory')) {
+                localStorage.setItem('inventory', JSON.stringify([]));
+            }
+
+            if (!localStorage.getItem('customers')) {
+                localStorage.setItem('customers', JSON.stringify([]));
+            }
+
+            if (!localStorage.getItem('sales')) {
+                localStorage.setItem('sales', JSON.stringify([]));
+            }
+
+            // Set default date values
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('dailyDate').value = today;
+            
+            const currentMonth = new Date().toISOString().slice(0, 7);
+            document.getElementById('monthlyDate').value = currentMonth;
+        }
+
+        function updateCurrentDate() {
+            const now = new Date();
+            const options = { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                weekday: 'long'
+            };
+            const dateString = now.toLocaleDateString('ar-EG', options);
+            document.getElementById('currentDate').textContent = dateString;
+        }
+
+        // Authentication System
+        function authenticateModule(module, password) {
+            targetModule = module;
+            requiredPassword = password;
+            showPasswordModal();
+        }
+
+        function showPasswordModal() {
+            document.getElementById('passwordModal').classList.remove('hidden');
+            document.getElementById('passwordModal').classList.add('flex');
+            document.getElementById('passwordInput').focus();
+        }
+
+        function closePasswordModal() {
+            document.getElementById('passwordModal').classList.add('hidden');
+            document.getElementById('passwordModal').classList.remove('flex');
+            document.getElementById('passwordInput').value = '';
+        }
+
+        function submitPassword() {
+            const enteredPassword = document.getElementById('passwordInput').value;
+            const passwords = JSON.parse(localStorage.getItem('systemPasswords'));
+            
+            if (enteredPassword === passwords.system || enteredPassword === requiredPassword) {
+                closePasswordModal();
+                showModule(targetModule);
+            } else {
+                alert('كلمة السر غير صحيحة');
+                document.getElementById('passwordInput').value = '';
+            }
+        }
+
+        // Module Navigation
+        function showModule(module) {
+            // Hide all modules
+            const modules = ['mainMenu', 'salesModule', 'customersModule', 'inventoryModule', 'stocktakingModule', 'dailycashModule', 'monthlycashModule', 'exportModule', 'settingsModule', 'exceluploadModule'];
+            modules.forEach(mod => {
+                document.getElementById(mod).classList.add('hidden');
+            });
+
+            // Show target module
+            const targetElement = document.getElementById(module + 'Module') || document.getElementById(module);
+            if (targetElement) {
+                targetElement.classList.remove('hidden');
+                currentModule = module;
+                
+                // Load module-specific data
+                switch(module) {
+                    case 'customers':
+                        loadCustomers();
+                        break;
+                    case 'inventory':
+                        loadInventory();
+                        break;
+                    case 'stocktaking':
+                        loadStockReport();
+                        break;
+                    case 'dailycash':
+                        loadDailySales();
+                        break;
+                    case 'monthlycash':
+                        loadMonthlySales();
+                        break;
+                }
+            }
+        }
+
+        function goBack() {
+            showModule('mainMenu');
+        }
+
+        // Sales Module Functions
+        document.getElementById('salesForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const branch = document.getElementById('saleBranch').value;
+            if (!branch) {
+                alert('يرجى اختيار الفرع');
+                return;
+            }
+
+            // Check branch password
+            const passwords = JSON.parse(localStorage.getItem('systemPasswords'));
+            const branchPassword = branch === 'branch1' ? passwords.branch1 : passwords.branch2;
+            const enteredBranchPassword = prompt(`أدخل كلمة سر ${branch === 'branch1' ? 'الفرع الأول' : 'الفرع الثاني'}:`);
+            
+            if (enteredBranchPassword !== branchPassword) {
+                alert('كلمة سر الفرع غير صحيحة');
+                return;
+            }
+
+            // Collect sale data
+            const saleData = {
+                id: Date.now().toString(),
+                branch: branch,
+                customerName: document.getElementById('customerName').value,
+                customerPhone: document.getElementById('customerPhone').value,
+                perfumeType: document.getElementById('perfumeType').value,
+                bottleSize: parseInt(document.getElementById('bottleSize').value),
+                bottleType: document.getElementById('bottleType').value,
+                packaging: document.getElementById('packaging').value,
+                isMix: document.getElementById('isMix').checked,
+                mixPerfumes: collectMixPerfumes(),
+                otherProducts: collectOtherProducts(),
+                basePrice: parseFloat(document.getElementById('basePrice').value),
+                discount: parseInt(document.getElementById('discount').value),
+                finalPrice: parseFloat(document.getElementById('finalPrice').value),
+                date: new Date().toISOString(),
+                timestamp: Date.now()
+            };
+
+            // Apply discount authentication if needed
+            if (saleData.discount > 0) {
+                const passwords = JSON.parse(localStorage.getItem('systemPasswords'));
+                const managerPassword = prompt('أدخل كلمة سر المدير للخصم:');
+                if (managerPassword !== passwords.manager) {
+                    alert('كلمة سر المدير غير صحيحة');
+                    return;
+                }
+            }
+
+            // Save sale
+            saveSale(saleData);
+            
+            // Update inventory
+            updateInventoryAfterSale(saleData);
+            
+            // Save customer
+            saveCustomer(saleData);
+            
+            // Reset form
+            document.getElementById('salesForm').reset();
+            
+            // Show success message
+            showSuccessMessage('تم حفظ المبيع بنجاح');
+        });
+
+        function applyDiscount() {
+            const basePrice = parseFloat(document.getElementById('basePrice').value) || 0;
+            const discount = parseInt(document.getElementById('discount').value) || 0;
+            const finalPrice = basePrice - (basePrice * discount / 100);
+            document.getElementById('finalPrice').value = finalPrice.toFixed(2);
+        }
+
+        function collectMixPerfumes() {
+            const mixPerfumes = [];
+            const mixSection = document.getElementById('mixPerfumes');
+            const selects = mixSection.querySelectorAll('select');
+            const inputs = mixSection.querySelectorAll('input');
+            
+            for (let i = 0; i < selects.length; i++) {
+                if (selects[i].value && inputs[i].value) {
+                    mixPerfumes.push({
+                        perfume: selects[i].value,
+                        quantity: parseFloat(inputs[i].value)
+                    });
+                }
+            }
+            
+            return mixPerfumes;
+        }
+
+        function collectOtherProducts() {
+            const otherProducts = [];
+            const productSection = document.getElementById('otherProducts');
+            const selects = productSection.querySelectorAll('select');
+            const inputs = productSection.querySelectorAll('input');
+            
+            for (let i = 0; i < selects.length; i++) {
+                if (selects[i].value && inputs[i].value) {
+                    otherProducts.push({
+                        product: selects[i].value,
+                        quantity: parseFloat(inputs[i].value)
+                    });
+                }
+            }
+            
+            return otherProducts;
+        }
+
+        function saveSale(saleData) {
+            const sales = JSON.parse(localStorage.getItem('sales')) || [];
+            sales.push(saleData);
+            localStorage.setItem('sales', JSON.stringify(sales));
+        }
+
+        function saveCustomer(saleData) {
+            const customers = JSON.parse(localStorage.getItem('customers')) || [];
+            let customer = customers.find(c => c.phone === saleData.customerPhone);
+            
+            if (!customer) {
+                customer = {
+                    name: saleData.customerName,
+                    phone: saleData.customerPhone,
+                    sales: [],
+                    totalPurchases: 0
+                };
+                customers.push(customer);
+            }
+            
+            customer.sales.push({
+                id: saleData.id,
+                date: saleData.date,
+                amount: saleData.finalPrice,
+                products: saleData.perfumeType
+            });
+            
+            customer.totalPurchases += saleData.finalPrice;
+            
+            localStorage.setItem('customers', JSON.stringify(customers));
+        }
+
+        function updateInventoryAfterSale(saleData) {
+            const inventory = JSON.parse(localStorage.getItem('inventory')) || [];
+            
+            // Update perfume inventory
+            if (!saleData.isMix && saleData.perfumeType) {
+                updateInventoryItem(inventory, saleData.perfumeType, saleData.bottleSize);
+            }
+            
+            // Update mix perfumes
+            if (saleData.isMix && saleData.mixPerfumes) {
+                saleData.mixPerfumes.forEach(mix => {
+                    updateInventoryItem(inventory, mix.perfume, mix.quantity);
+                });
+            }
+            
+            // Update bottle inventory
+            updateInventoryItem(inventory, `bottle_${saleData.bottleType}_${saleData.bottleSize}ml`, 1);
+            
+            // Update packaging
+            if (saleData.packaging) {
+                updateInventoryItem(inventory, saleData.packaging, 1);
+            }
+            
+            // Update other products
+            if (saleData.otherProducts) {
+                saleData.otherProducts.forEach(product => {
+                    updateInventoryItem(inventory, product.product, product.quantity);
+                });
+            }
+            
+            localStorage.setItem('inventory', JSON.stringify(inventory));
+        }
+
+        function updateInventoryItem(inventory, itemName, quantity) {
+            const item = inventory.find(inv => inv.name === itemName);
+            if (item) {
+                item.quantity = Math.max(0, item.quantity - quantity);
+            }
+        }
+
+        // Mix perfume functions
+        document.getElementById('isMix').addEventListener('change', function() {
+            const mixSection = document.getElementById('mixSection');
+            if (this.checked) {
+                mixSection.classList.remove('hidden');
+                addMixPerfume();
+            } else {
+                mixSection.classList.add('hidden');
+                document.getElementById('mixPerfumes').innerHTML = '';
+            }
+        });
+
+        function addMixPerfume() {
+            const container = document.getElementById('mixPerfumes');
+            const div = document.createElement('div');
+            div.className = 'flex gap-2 mb-2';
+            div.innerHTML = `
+                <select class="flex-1 p-2 border border-gray-300 rounded">
+                    <option value="">اختيار العطر</option>
+                    ${getInventoryOptions('perfume')}
+                </select>
+                <input type="number" placeholder="الكمية" class="w-20 p-2 border border-gray-300 rounded" min="0" step="0.1">
+                <button type="button" onclick="this.parentElement.remove()" class="bg-red-500 text-white px-2 py-1 rounded">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            container.appendChild(div);
+        }
+
+        function addOtherProduct() {
+            const container = document.getElementById('otherProducts');
+            const div = document.createElement('div');
+            div.className = 'flex gap-2 mb-2';
+            div.innerHTML = `
+                <select class="flex-1 p-2 border border-gray-300 rounded">
+                    <option value="">اختيار المنتج</option>
+                    ${getInventoryOptions('other')}
+                </select>
+                <input type="number" placeholder="الكمية" class="w-20 p-2 border border-gray-300 rounded" min="1">
+                <button type="button" onclick="this.parentElement.remove()" class="bg-red-500 text-white px-2 py-1 rounded">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            container.appendChild(div);
+        }
+
+        // Inventory functions
+        function loadInventoryOptions() {
+            const inventory = JSON.parse(localStorage.getItem('inventory')) || [];
+            
+            // Update perfume options
+            const perfumeSelect = document.getElementById('perfumeType');
+            const packagingSelect = document.getElementById('packaging');
+            
+            perfumeSelect.innerHTML = '<option value="">اختيار العطر</option>';
+            packagingSelect.innerHTML = '<option value="">بدون تغليف</option>';
+            
+            inventory.forEach(item => {
+                if (item.category === 'ready_perfume' || item.category === 'raw_perfume') {
+                    perfumeSelect.innerHTML += `<option value="${item.name}">${item.name}</option>`;
+                }
+                if (item.category === 'gift_box') {
+                    packagingSelect.innerHTML += `<option value="${item.name}">${item.name}</option>`;
+                }
+            });
+        }
+
+        function getInventoryOptions(type) {
+            const inventory = JSON.parse(localStorage.getItem('inventory')) || [];
+            let options = '';
+            
+            inventory.forEach(item => {
+                if (type === 'perfume' && (item.category === 'ready_perfume' || item.category === 'raw_perfume')) {
+                    options += `<option value="${item.name}">${item.name}</option>`;
+                } else if (type === 'other' && item.category !== 'ready_perfume' && item.category !== 'raw_perfume') {
+                    options += `<option value="${item.name}">${item.name}</option>`;
+                }
+            });
+            
+            return options;
+        }
+
+        // Inventory Management
+        document.getElementById('inventoryForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const category = document.getElementById('productCategory').value;
+            const name = document.getElementById('productName').value;
+            const quantity = parseFloat(document.getElementById('productQuantity').value);
+            
+            const inventory = JSON.parse(localStorage.getItem('inventory')) || [];
+            
+            // Check if product exists
+            const existingProduct = inventory.find(item => item.name === name);
+            if (existingProduct) {
+                existingProduct.quantity += quantity;
+            } else {
+                inventory.push({
+                    id: Date.now().toString(),
+                    category: category,
+                    name: name,
+                    quantity: quantity,
+                    dateAdded: new Date().toISOString()
+                });
+            }
+            
+            localStorage.setItem('inventory', JSON.stringify(inventory));
+            loadInventory();
+            loadInventoryOptions();
+            this.reset();
+            showSuccessMessage('تم إضافة المنتج بنجاح');
+        });
+
+        function loadInventory() {
+            const inventory = JSON.parse(localStorage.getItem('inventory')) || [];
+            const container = document.getElementById('inventoryList');
+            
+            if (inventory.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-8">لا توجد منتجات في المخزون</p>';
+                return;
+            }
+
+            const categories = {};
+            inventory.forEach(item => {
+                if (!categories[item.category]) {
+                    categories[item.category] = [];
+                }
+                categories[item.category].push(item);
+            });
+
+            let html = '';
+            Object.keys(categories).forEach(category => {
+                const categoryName = getCategoryName(category);
+                html += `
+                    <div class="mb-6 print-break">
+                        <h3 class="text-lg font-semibold mb-3 text-blue-600">${categoryName}</h3>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full bg-white border border-gray-200 rounded-lg">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-2 border-b text-right">اسم المنتج</th>
+                                        <th class="px-4 py-2 border-b text-right">الكمية</th>
+                                        <th class="px-4 py-2 border-b text-right">تاريخ الإضافة</th>
+                                        <th class="px-4 py-2 border-b text-center no-print">العمليات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                `;
+                
+                categories[category].forEach(item => {
+                    const date = new Date(item.dateAdded).toLocaleDateString('ar-EG');
+                    const alertClass = item.quantity < 10 ? 'bg-red-50 text-red-800' : '';
+                    html += `
+                        <tr class="${alertClass}">
+                            <td class="px-4 py-2 border-b">${item.name}</td>
+                            <td class="px-4 py-2 border-b">
+                                ${item.quantity}
+                                ${item.quantity < 10 ? '<i class="fas fa-exclamation-triangle text-red-500 ml-2"></i>' : ''}
+                            </td>
+                            <td class="px-4 py-2 border-b">${date}</td>
+                            <td class="px-4 py-2 border-b text-center no-print">
+                                <button onclick="editInventoryItem('${item.id}')" class="bg-blue-500 text-white px-2 py-1 rounded text-xs mr-1">
+                                    تعديل
+                                </button>
+                                <button onclick="deleteInventoryItem('${item.id}')" class="bg-red-500 text-white px-2 py-1 rounded text-xs">
+                                    حذف
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                html += `
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function getCategoryName(category) {
+            const names = {
+                'raw_perfume': 'العطور الخام',
+                'ready_perfume': 'العطور الجاهزة',
+                'bottle': 'الزجاجات',
+                'luxury_bottle': 'الزجاجات الفاخرة',
+                'sample_bottle': 'زجاجات البلية',
+                'gift_box': 'بوكسات الهدايا',
+                'watch': 'الساعات',
+                'other': 'منتجات أخرى'
+            };
+            return names[category] || category;
+        }
+
+        function deleteInventoryItem(id) {
+            if (confirm('هل أنت متأكد من حذف هذا المنتج؟')) {
+                let inventory = JSON.parse(localStorage.getItem('inventory')) || [];
+                inventory = inventory.filter(item => item.id !== id);
+                localStorage.setItem('inventory', JSON.stringify(inventory));
+                loadInventory();
+                loadInventoryOptions();
+                showSuccessMessage('تم حذف المنتج بنجاح');
+            }
+        }
+
+        function editInventoryItem(id) {
+            const inventory = JSON.parse(localStorage.getItem('inventory')) || [];
+            const item = inventory.find(inv => inv.id === id);
+            
+            if (item) {
+                const newQuantity = prompt(`تعديل كمية ${item.name}:`, item.quantity);
+                if (newQuantity !== null && !isNaN(newQuantity)) {
+                    item.quantity = parseFloat(newQuantity);
+                    localStorage.setItem('inventory', JSON.stringify(inventory));
+                    loadInventory();
+                    showSuccessMessage('تم تعديل الكمية بنجاح');
+                }
+            }
+        }
+
+        // Customers Management
+        function loadCustomers() {
+            searchCustomers();
+        }
+
+        function searchCustomers() {
+            const searchTerm = document.getElementById('customerSearch').value.toLowerCase();
+            const customers = JSON.parse(localStorage.getItem('customers')) || [];
+            
+            const filteredCustomers = customers.filter(customer => 
+                customer.name.toLowerCase().includes(searchTerm) || 
+                customer.phone.includes(searchTerm)
+            );
+
+            displayCustomers(filteredCustomers);
+        }
+
+        function displayCustomers(customers) {
+            const container = document.getElementById('customersList');
+            
+            if (customers.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-8">لا توجد عملاء مطابقة</p>';
+                return;
+            }
+
+            let html = '';
+            customers.forEach(customer => {
+                html += `
+                    <div class="bg-gray-50 p-4 rounded-lg print-break">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="text-lg font-semibold">${customer.name}</h3>
+                                <p class="text-gray-600">${customer.phone}</p>
+                                <p class="text-sm text-green-600">إجمالي المشتريات: ${customer.totalPurchases.toFixed(2)} جنيه</p>
+                                <p class="text-sm text-blue-600">عدد المبيعات: ${customer.sales.length}</p>
+                            </div>
+                            <button onclick="toggleCustomerSales('${customer.phone}')" class="bg-blue-500 text-white px-3 py-1 rounded text-sm no-print">
+                                عرض المبيعات
+                            </button>
+                        </div>
+                        <div id="sales_${customer.phone}" class="hidden mt-4">
+                            <h4 class="font-medium mb-2">سجل المبيعات:</h4>
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full bg-white border border-gray-200 rounded">
+                                    <thead class="bg-gray-100">
+                                        <tr>
+                                            <th class="px-3 py-2 border-b text-right text-sm">التاريخ</th>
+                                            <th class="px-3 py-2 border-b text-right text-sm">المنتج</th>
+                                            <th class="px-3 py-2 border-b text-right text-sm">المبلغ</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                `;
+                
+                customer.sales.forEach(sale => {
+                    const date = new Date(sale.date).toLocaleDateString('ar-EG');
+                    html += `
+                        <tr>
+                            <td class="px-3 py-2 border-b text-sm">${date}</td>
+                            <td class="px-3 py-2 border-b text-sm">${sale.products}</td>
+                            <td class="px-3 py-2 border-b text-sm">${sale.amount.toFixed(2)} جنيه</td>
+                        </tr>
+                    `;
+                });
+                
+                html += `
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function toggleCustomerSales(phone) {
+            const salesDiv = document.getElementById(`sales_${phone}`);
+            salesDiv.classList.toggle('hidden');
+        }
+
+        // Daily Sales
+        function loadDailySales() {
+            const selectedDate = document.getElementById('dailyDate').value;
+            const sales = JSON.parse(localStorage.getItem('sales')) || [];
+            
+            const dailySales = sales.filter(sale => {
+                const saleDate = new Date(sale.date).toISOString().split('T')[0];
+                return saleDate === selectedDate;
+            });
+
+            // Calculate totals
+            const totalSales = dailySales.reduce((sum, sale) => sum + sale.finalPrice, 0);
+            const salesCount = dailySales.length;
+            const profit = totalSales * 0.3; // Assuming 30% profit margin
+
+            // Update summary
+            document.getElementById('dailyTotalSales').textContent = `${totalSales.toFixed(2)} جنيه`;
+            document.getElementById('dailyProfit').textContent = `${profit.toFixed(2)} جنيه`;
+            document.getElementById('dailySalesCount').textContent = salesCount;
+
+            // Display sales list
+            displayDailySales(dailySales);
+            
+            // Create chart
+            createDailySalesChart(dailySales);
+        }
+
+        function displayDailySales(sales) {
+            const container = document.getElementById('dailySalesList');
+            
+            if (sales.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-8">لا توجد مبيعات في هذا التاريخ</p>';
+                return;
+            }
+
+            let html = '<div class="overflow-x-auto print-break"><table class="min-w-full bg-white border border-gray-200 rounded-lg"><thead class="bg-gray-50"><tr>';
+            html += '<th class="px-4 py-2 border-b text-right">العميل</th>';
+            html += '<th class="px-4 py-2 border-b text-right">المنتج</th>';
+            html += '<th class="px-4 py-2 border-b text-right">الحجم</th>';
+            html += '<th class="px-4 py-2 border-b text-right">السعر</th>';
+            html += '<th class="px-4 py-2 border-b text-right">الوقت</th>';
+            html += '</tr></thead><tbody>';
+
+            sales.forEach(sale => {
+                const time = new Date(sale.date).toLocaleTimeString('ar-EG');
+                html += `
+                    <tr>
+                        <td class="px-4 py-2 border-b">${sale.customerName}</td>
+                        <td class="px-4 py-2 border-b">${sale.perfumeType}</td>
+                        <td class="px-4 py-2 border-b">${sale.bottleSize} مل</td>
+                        <td class="px-4 py-2 border-b">${sale.finalPrice.toFixed(2)} جنيه</td>
+                        <td class="px-4 py-2 border-b">${time}</td>
+                    </tr>
+                `;
+            });
+
+            html += '</tbody></table></div>';
+            container.innerHTML = html;
+        }
+
+        function createDailySalesChart(sales) {
+            const ctx = document.getElementById('dailySalesChart').getContext('2d');
+            
+            // Destroy existing chart
+            if (window.dailyChart) {
+                window.dailyChart.destroy();
+            }
+            
+            const hourlyData = new Array(24).fill(0);
+            sales.forEach(sale => {
+                const hour = new Date(sale.date).getHours();
+                hourlyData[hour] += sale.finalPrice;
+            });
+
+            window.dailyChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: 24}, (_, i) => `${i}:00`),
+                    datasets: [{
+                        label: 'المبيعات بالساعة',
+                        data: hourlyData,
+                        borderColor: 'rgb(59, 130, 246)',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                font: {
+                                    family: 'Cairo'
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                font: {
+                                    family: 'Cairo'
+                                }
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                font: {
+                                    family: 'Cairo'
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Monthly Sales
+        function loadMonthlySales() {
+            const selectedMonth = document.getElementById('monthlyDate').value;
+            const sales = JSON.parse(localStorage.getItem('sales')) || [];
+            
+            const monthlySales = sales.filter(sale => {
+                const saleMonth = new Date(sale.date).toISOString().slice(0, 7);
+                return saleMonth === selectedMonth;
+            });
+
+            // Calculate totals
+            const totalSales = monthlySales.reduce((sum, sale) => sum + sale.finalPrice, 0);
+            const salesCount = monthlySales.length;
+            const profit = totalSales * 0.3; // Assuming 30% profit margin
+            const expenses = profit * 0.2; // Assuming 20% of profit as expenses
+
+            // Update summary
+            document.getElementById('monthlyTotalSales').textContent = `${totalSales.toFixed(2)} جنيه`;
+            document.getElementById('monthlyProfit').textContent = `${profit.toFixed(2)} جنيه`;
+            document.getElementById('monthlyExpenses').textContent = `${expenses.toFixed(2)} جنيه`;
+            document.getElementById('monthlySalesCount').textContent = salesCount;
+
+            // Create charts
+            createMonthlySalesChart(monthlySales);
+            createMonthlyProfitChart(monthlySales);
+        }
+
+        function createMonthlySalesChart(sales) {
+            const ctx = document.getElementById('monthlySalesChart').getContext('2d');
+            
+            // Destroy existing chart
+            if (window.monthlyChart) {
+                window.monthlyChart.destroy();
+            }
+
+            const dailyData = {};
+            sales.forEach(sale => {
+                const date = new Date(sale.date).toISOString().split('T')[0];
+                dailyData[date] = (dailyData[date] || 0) + sale.finalPrice;
+            });
+
+            const labels = Object.keys(dailyData).sort();
+            const data = labels.map(date => dailyData[date]);
+
+            window.monthlyChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels.map(date => new Date(date).getDate()),
+                    datasets: [{
+                        label: 'المبيعات اليومية',
+                        data: data,
+                        backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                        borderColor: 'rgb(59, 130, 246)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                font: {
+                                    family: 'Cairo'
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                font: {
+                                    family: 'Cairo'
+                                }
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                font: {
+                                    family: 'Cairo'
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function createMonthlyProfitChart(sales) {
+            const ctx = document.getElementById('monthlyProfitChart').getContext('2d');
+            
+            // Destroy existing chart
+            if (window.profitChart) {
+                window.profitChart.destroy();
+            }
+
+            const dailyData = {};
+            sales.forEach(sale => {
+                const date = new Date(sale.date).toISOString().split('T')[0];
+                dailyData[date] = (dailyData[date] || 0) + (sale.finalPrice * 0.3);
+            });
+
+            const labels = Object.keys(dailyData).sort();
+            const data = labels.map(date => dailyData[date]);
+
+            window.profitChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels.map(date => new Date(date).getDate()),
+                    datasets: [{
+                        label: 'الأرباح اليومية',
+                        data: data,
+                        borderColor: 'rgb(34, 197, 94)',
+                        backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                font: {
+                                    family: 'Cairo'
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                font: {
+                                    family: 'Cairo'
+                                }
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                font: {
+                                    family: 'Cairo'
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Stock Taking
+        function loadStockReport() {
+            const inventory = JSON.parse(localStorage.getItem('inventory')) || [];
+            const container = document.getElementById('stockReport');
+
+            let html = '<div class="print-break">';
+            html += '<h3 class="text-lg font-semibold mb-4">تقرير الجرد الشامل</h3>';
+            html += '<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">';
+            
+            // Summary cards
+            const totalItems = inventory.length;
+            const lowStockItems = inventory.filter(item => item.quantity < 10).length;
+            const outOfStockItems = inventory.filter(item => item.quantity === 0).length;
+            const totalValue = inventory.reduce((sum, item) => sum + (item.quantity * (item.price || 0)), 0);
+
+            html += `
+                <div class="bg-blue-50 p-4 rounded-lg text-center">
+                    <h4 class="font-semibold text-blue-800">إجمالي المنتجات</h4>
+                    <p class="text-2xl font-bold text-blue-600">${totalItems}</p>
+                </div>
+                <div class="bg-yellow-50 p-4 rounded-lg text-center">
+                    <h4 class="font-semibold text-yellow-800">مخزون منخفض</h4>
+                    <p class="text-2xl font-bold text-yellow-600">${lowStockItems}</p>
+                </div>
+                <div class="bg-red-50 p-4 rounded-lg text-center">
+                    <h4 class="font-semibold text-red-800">نفد المخزون</h4>
+                    <p class="text-2xl font-bold text-red-600">${outOfStockItems}</p>
+                </div>
+                <div class="bg-green-50 p-4 rounded-lg text-center">
+                    <h4 class="font-semibold text-green-800">القيمة الإجمالية</h4>
+                    <p class="text-xl font-bold text-green-600">${totalValue.toFixed(2)} جنيه</p>
+                </div>
+            `;
+            html += '</div>';
+
+            // Detailed inventory
+            html += '<div class="overflow-x-auto"><table class="min-w-full bg-white border border-gray-200 rounded-lg">';
+            html += '<thead class="bg-gray-50"><tr>';
+            html += '<th class="px-4 py-2 border-b text-right">المنتج</th>';
+            html += '<th class="px-4 py-2 border-b text-right">الفئة</th>';
+            html += '<th class="px-4 py-2 border-b text-right">الكمية</th>';
+            html += '<th class="px-4 py-2 border-b text-right">الحالة</th>';
+            html += '</tr></thead><tbody>';
+
+            inventory.forEach(item => {
+                let statusClass = '';
+                let status = '';
+                if (item.quantity === 0) {
+                    statusClass = 'bg-red-50 text-red-800';
+                    status = 'نفد المخزون';
+                } else if (item.quantity < 10) {
+                    statusClass = 'bg-yellow-50 text-yellow-800';
+                    status = 'مخزون منخفض';
+                } else {
+                    statusClass = 'bg-green-50 text-green-800';
+                    status = 'متاح';
+                }
+
+                html += `
+                    <tr class="${statusClass}">
+                        <td class="px-4 py-2 border-b">${item.name}</td>
+                        <td class="px-4 py-2 border-b">${getCategoryName(item.category)}</td>
+                        <td class="px-4 py-2 border-b">${item.quantity}</td>
+                        <td class="px-4 py-2 border-b">${status}</td>
+                    </tr>
+                `;
+            });
+
+            html += '</tbody></table></div></div>';
+            container.innerHTML = html;
+        }
+
+        function exportStockReport() {
+            exportData('stocktaking');
+        }
+
+        // Data Export
+        function exportData(type) {
+            let data = [];
+            let filename = '';
+            
+            switch(type) {
+                case 'customers':
+                    data = JSON.parse(localStorage.getItem('customers')) || [];
+                    filename = 'customers';
+                    break;
+                case 'sales':
+                    data = JSON.parse(localStorage.getItem('sales')) || [];
+                    filename = 'sales';
+                    break;
+                case 'inventory':
+                    data = JSON.parse(localStorage.getItem('inventory')) || [];
+                    filename = 'inventory';
+                    break;
+                case 'stocktaking':
+                    data = JSON.parse(localStorage.getItem('inventory')) || [];
+                    filename = 'stocktaking';
+                    break;
+                case 'expenses':
+                    data = []; // Expenses data would be implemented here
+                    filename = 'expenses';
+                    break;
+                case 'all':
+                    const allData = {
+                        customers: JSON.parse(localStorage.getItem('customers')) || [],
+                        sales: JSON.parse(localStorage.getItem('sales')) || [],
+                        inventory: JSON.parse(localStorage.getItem('inventory')) || []
+                    };
+                    data = allData;
+                    filename = 'all_data';
+                    break;
+            }
+            
+            const jsonStr = JSON.stringify(data, null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${filename}_${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showSuccessMessage('تم تصدير البيانات بنجاح');
+        }
+
+        // Settings
+        function changePassword(type) {
+            const passwords = JSON.parse(localStorage.getItem('systemPasswords'));
+            let newPassword = '';
+            
+            switch(type) {
+                case 'system':
+                    newPassword = document.getElementById('newSystemPassword').value;
+                    break;
+                case 'manager':
+                    newPassword = document.getElementById('newManagerPassword').value;
+                    break;
+                case 'branch1':
+                    newPassword = document.getElementById('newBranch1Password').value;
+                    break;
+                case 'branch2':
+                    newPassword = document.getElementById('newBranch2Password').value;
+                    break;
+            }
+            
+            if (newPassword.length < 4) {
+                alert('كلمة السر يجب أن تكون 4 أرقام على الأقل');
+                return;
+            }
+            
+            passwords[type] = newPassword;
+            localStorage.setItem('systemPasswords', JSON.stringify(passwords));
+            
+            // Clear input
+            switch(type) {
+                case 'system':
+                    document.getElementById('newSystemPassword').value = '';
+                    break;
+                case 'manager':
+                    document.getElementById('newManagerPassword').value = '';
+                    break;
+                case 'branch1':
+                    document.getElementById('newBranch1Password').value = '';
+                    break;
+                case 'branch2':
+                    document.getElementById('newBranch2Password').value = '';
+                    break;
+            }
+            
+            showSuccessMessage('تم تغيير كلمة السر بنجاح');
+        }
+
+        function clearAllData() {
+            if (confirm('هل أنت متأكد من مسح جميع البيانات؟ هذه العملية لا يمكن التراجع عنها.')) {
+                if (confirm('تأكيد أخير: سيتم مسح جميع البيانات نهائياً')) {
+                    localStorage.removeItem('customers');
+                    localStorage.removeItem('sales');
+                    localStorage.removeItem('inventory');
+                    
+                    // Reinitialize
+                    localStorage.setItem('customers', JSON.stringify([]));
+                    localStorage.setItem('sales', JSON.stringify([]));
+                    localStorage.setItem('inventory', JSON.stringify([]));
+                    
+                    showSuccessMessage('تم مسح جميع البيانات');
+                    loadInventoryOptions();
+                }
+            }
+        }
+
+        function resetSystem() {
+            if (confirm('هل أنت متأكد من إعادة تعيين النظام؟ سيتم مسح جميع البيانات وإعادة كلمات السر للوضع الافتراضي.')) {
+                if (confirm('تأكيد أخير: سيتم إعادة تعيين النظام كاملاً')) {
+                    localStorage.clear();
+                    location.reload();
+                }
+            }
+        }
+
+        // Excel Upload
+        function uploadExcel() {
+            const fileInput = document.getElementById('excelFile');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('يرجى اختيار ملف Excel');
+                return;
+            }
+            
+            // This is a simplified version - in a real implementation, you'd use a library like SheetJS
+            alert('ميزة رفع Excel تحتاج لمكتبة خاصة لقراءة الملفات. يمكن إضافتها في النسخة المتقدمة.');
+        }
+
+        function downloadTemplate() {
+            const templateData = [
+                ['فئة المنتج', 'اسم المنتج', 'الكمية', 'سعر الوحدة', 'الوصف'],
+                ['عطر خام', 'عود كمبودي', '500', '15', 'عود فاخر'],
+                ['عطر جاهز', 'شانيل بلو', '100', '25', 'عطر رجالي'],
+                ['زجاجة', 'زجاجة 50مل', '200', '3', 'زجاجة عادية']
+            ];
+            
+            let csvContent = templateData.map(row => row.join(',')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'inventory_template.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Utility Functions
+        function showSuccessMessage(message) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 success-pulse';
+            alertDiv.innerHTML = `
+                <i class="fas fa-check-circle mr-2"></i>
+                ${message}
+            `;
+            
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 3000);
+        }
+
+        // Initialize base price calculation
+        document.getElementById('basePrice').addEventListener('input', applyDiscount);
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                if (currentModule !== 'mainMenu') {
+                    goBack();
+                }
+            }
+        });
+
+        // Password modal keyboard support
+        document.getElementById('passwordInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                submitPassword();
+            }
+        });
+    </script>
+</body>
+</html>
